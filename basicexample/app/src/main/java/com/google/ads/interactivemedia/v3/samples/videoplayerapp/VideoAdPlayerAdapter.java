@@ -69,22 +69,20 @@ public class VideoAdPlayerAdapter implements VideoAdPlayer {
   public void playAd(AdMediaInfo adMediaInfo) {
     videoPlayer.setVideoURI(Uri.parse(adMediaInfo.getUrl()));
 
-    videoPlayer.setOnPreparedListener(
-        mediaPlayer -> {
-          adDuration = mediaPlayer.getDuration();
-          if (savedAdPosition > 0) {
-            mediaPlayer.seekTo(savedAdPosition);
-          }
-          mediaPlayer.start();
-          startAdTracking();
-        });
+    videoPlayer.setOnPreparedListener(mediaPlayer -> {
+      adDuration = mediaPlayer.getDuration();
+      if (savedAdPosition > 0) {
+        mediaPlayer.seekTo(savedAdPosition);
+      }
+      mediaPlayer.start();
+      startAdTracking();
+    });
     videoPlayer.setOnErrorListener(
         (mediaPlayer, errorType, extra) -> notifyImaSdkAboutAdError(errorType));
-    videoPlayer.setOnCompletionListener(
-        mediaPlayer -> {
-          savedAdPosition = 0;
-          notifyImaSdkAboutAdEnded();
-        });
+    videoPlayer.setOnCompletionListener(mediaPlayer -> {
+      savedAdPosition = 0;
+      notifyImaSdkAboutAdEnded();
+    });
   }
 
   @Override

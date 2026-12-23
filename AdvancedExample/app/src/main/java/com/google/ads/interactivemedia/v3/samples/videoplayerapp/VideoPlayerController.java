@@ -246,21 +246,20 @@ public class VideoPlayerController {
   private void setPlayPauseOnAdTouch() {
     // Use AdsManager pause/resume methods instead of the video player pause/resume methods
     // in case the SDK is using a different, SDK-created video player for ad playback.
-    playPauseToggle.setOnTouchListener(
-        (view, event) -> {
-          view.performClick();
-          // If an ad is playing, touching it will toggle playback.
-          if (event.getAction() == MotionEvent.ACTION_DOWN) {
-            if (isAdPlaying) {
-              adsManager.pause();
-            } else {
-              adsManager.resume();
-            }
-            return true;
-          } else {
-            return false;
-          }
-        });
+    playPauseToggle.setOnTouchListener((view, event) -> {
+      view.performClick();
+      // If an ad is playing, touching it will toggle playback.
+      if (event.getAction() == MotionEvent.ACTION_DOWN) {
+        if (isAdPlaying) {
+          adsManager.pause();
+        } else {
+          adsManager.resume();
+        }
+        return true;
+      } else {
+        return false;
+      }
+    });
   }
 
   /** Remove the play/pause on touch behavior. */

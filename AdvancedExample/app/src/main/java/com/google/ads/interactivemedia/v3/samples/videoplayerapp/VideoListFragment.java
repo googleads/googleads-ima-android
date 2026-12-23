@@ -65,19 +65,18 @@ public class VideoListFragment extends Fragment {
         new VideoItemAdapter(rootView.getContext(), R.layout.video_item, getVideoItems());
     listView.setAdapter(videoItemAdapter);
 
-    listView.setOnItemClickListener(
-        (parent, v, position, id) -> {
-          if (selectedCallback != null) {
-            VideoItem selectedVideo = (VideoItem) listView.getItemAtPosition(position);
+    listView.setOnItemClickListener((parent, v, position, id) -> {
+      if (selectedCallback != null) {
+        VideoItem selectedVideo = (VideoItem) listView.getItemAtPosition(position);
 
-            // If applicable, prompt the user to input a custom ad tag.
-            if (selectedVideo.getAdTagUrl().equals(getString(R.string.custom_ad_tag_value))) {
-              getCustomAdTag(selectedVideo);
-            } else {
-              selectedCallback.onVideoSelected(selectedVideo);
-            }
-          }
-        });
+        // If applicable, prompt the user to input a custom ad tag.
+        if (selectedVideo.getAdTagUrl().equals(getString(R.string.custom_ad_tag_value))) {
+          getCustomAdTag(selectedVideo);
+        } else {
+          selectedCallback.onVideoSelected(selectedVideo);
+        }
+      }
+    });
 
     return rootView;
   }

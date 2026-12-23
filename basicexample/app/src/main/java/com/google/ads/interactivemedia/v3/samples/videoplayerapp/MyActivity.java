@@ -106,95 +106,91 @@ public class MyActivity extends AppCompatActivity {
             resumeContent();
           }
         });
-    adsLoader.addAdsLoadedListener(
-        adsManagerLoadedEvent -> {
-          // Ads were successfully loaded, so get the AdsManager instance. AdsManager has
-          // events for ad playback and errors.
-          adsManager = adsManagerLoadedEvent.getAdsManager();
+    adsLoader.addAdsLoadedListener(adsManagerLoadedEvent -> {
+      // Ads were successfully loaded, so get the AdsManager instance. AdsManager has
+      // events for ad playback and errors.
+      adsManager = adsManagerLoadedEvent.getAdsManager();
 
-          // Attach event and error event listeners.
-          adsManager.addAdErrorListener(
-              new AdErrorEvent.AdErrorListener() {
-                /** An event raised when there is an error loading or playing ads. */
-                @Override
-                public void onAdError(AdErrorEvent adErrorEvent) {
-                  Log.e(LOGTAG, "Ad Error: " + adErrorEvent.getError().getMessage());
-                  String universalAdIds =
-                      Arrays.toString(adsManager.getCurrentAd().getUniversalAdIds());
-                  Log.i(
-                      LOGTAG,
-                      "Discarding the current ad break with universal "
-                          + "ad Ids: "
-                          + universalAdIds);
-                  adsManager.discardAdBreak();
+      // Attach event and error event listeners.
+      adsManager.addAdErrorListener(
+          new AdErrorEvent.AdErrorListener() {
+            /** An event raised when there is an error loading or playing ads. */
+            @Override
+            public void onAdError(AdErrorEvent adErrorEvent) {
+              Log.e(LOGTAG, "Ad Error: " + adErrorEvent.getError().getMessage());
+              String universalAdIds =
+                  Arrays.toString(adsManager.getCurrentAd().getUniversalAdIds());
+              Log.i(
+                  LOGTAG,
+                  "Discarding the current ad break with universal " + "ad Ids: " + universalAdIds);
+              adsManager.discardAdBreak();
+            }
+          });
+      // [END ads_loader_listeners]
+      // [START ad_event_listener]
+      adsManager.addAdEventListener(
+          new AdEvent.AdEventListener() {
+            /** Responds to AdEvents. */
+            @Override
+            public void onAdEvent(AdEvent adEvent) {
+              if (adEvent.getType() != AdEvent.AdEventType.AD_PROGRESS) {
+                Log.i(LOGTAG, "Event: " + adEvent.getType());
+              }
+              // These are the suggested event types to handle. For full list of
+              // all ad event types, see AdEvent.AdEventType documentation.
+              switch (adEvent.getType()) {
+                case LOADED ->
+                    // AdEventType.LOADED is fired when ads are ready to play.
+                    // This sample app uses the sample tag
+                    // single_preroll_skippable_ad_tag_url that requires calling
+                    // AdsManager.start() to start ad playback.
+                    // If you use a different ad tag URL that returns a VMAP or
+                    // an ad rules playlist, the adsManager.init() function will
+                    // trigger ad playback automatically and the IMA SDK will
+                    // ignore the adsManager.start().
+                    // It is safe to always call adsManager.start() in the
+                    // LOADED event.
+                    adsManager.start();
+                case CONTENT_PAUSE_REQUESTED ->
+                    // AdEventType.CONTENT_PAUSE_REQUESTED is fired when you
+                    // should pause your content and start playing an ad.
+                    pauseContentForAds();
+                case CONTENT_RESUME_REQUESTED ->
+                    // AdEventType.CONTENT_RESUME_REQUESTED is fired when the ad
+                    // you should play your content.
+                    resumeContent();
+                case ALL_ADS_COMPLETED -> {
+                  // Calling adsManager.destroy() triggers the function
+                  // VideoAdPlayer.release().
+                  adsManager.destroy();
+                  adsManager = null;
                 }
-              });
-          // [END ads_loader_listeners]
-          // [START ad_event_listener]
-          adsManager.addAdEventListener(
-              new AdEvent.AdEventListener() {
-                /** Responds to AdEvents. */
-                @Override
-                public void onAdEvent(AdEvent adEvent) {
-                  if (adEvent.getType() != AdEvent.AdEventType.AD_PROGRESS) {
-                    Log.i(LOGTAG, "Event: " + adEvent.getType());
-                  }
-                  // These are the suggested event types to handle. For full list of
-                  // all ad event types, see AdEvent.AdEventType documentation.
-                  switch (adEvent.getType()) {
-                    case LOADED ->
-                        // AdEventType.LOADED is fired when ads are ready to play.
-                        // This sample app uses the sample tag
-                        // single_preroll_skippable_ad_tag_url that requires calling
-                        // AdsManager.start() to start ad playback.
-                        // If you use a different ad tag URL that returns a VMAP or
-                        // an ad rules playlist, the adsManager.init() function will
-                        // trigger ad playback automatically and the IMA SDK will
-                        // ignore the adsManager.start().
-                        // It is safe to always call adsManager.start() in the
-                        // LOADED event.
-                        adsManager.start();
-                    case CONTENT_PAUSE_REQUESTED ->
-                        // AdEventType.CONTENT_PAUSE_REQUESTED is fired when you
-                        // should pause your content and start playing an ad.
-                        pauseContentForAds();
-                    case CONTENT_RESUME_REQUESTED ->
-                        // AdEventType.CONTENT_RESUME_REQUESTED is fired when the ad
-                        // you should play your content.
-                        resumeContent();
-                    case ALL_ADS_COMPLETED -> {
-                      // Calling adsManager.destroy() triggers the function
-                      // VideoAdPlayer.release().
-                      adsManager.destroy();
-                      adsManager = null;
-                    }
-                    case CLICKED -> {
-                      // When the user clicks on the Learn More button, the IMA SDK fires
-                      // this event, pauses the ad, and opens the ad's click-through URL.
-                      // When the user returns to the app, the IMA SDK calls the
-                      // VideoAdPlayer.playAd() function automatically.
-                    }
-                    default -> {}
-                  }
+                case CLICKED -> {
+                  // When the user clicks on the Learn More button, the IMA SDK fires
+                  // this event, pauses the ad, and opens the ad's click-through URL.
+                  // When the user returns to the app, the IMA SDK calls the
+                  // VideoAdPlayer.playAd() function automatically.
                 }
-              });
-          AdsRenderingSettings adsRenderingSettings =
-              ImaSdkFactory.getInstance().createAdsRenderingSettings();
-          // Add any ads rendering settings here.
-          // This init() only loads the UI rendering settings locally.
-          adsManager.init(adsRenderingSettings);
-        });
+                default -> {}
+              }
+            }
+          });
+      AdsRenderingSettings adsRenderingSettings =
+          ImaSdkFactory.getInstance().createAdsRenderingSettings();
+      // Add any ads rendering settings here.
+      // This init() only loads the UI rendering settings locally.
+      adsManager.init(adsRenderingSettings);
+    });
     // [END ad_event_listener]
 
     // [START play_button_setup]
     // When the play button is clicked, request ads and hide the button.
     View playButton = findViewById(R.id.playButton);
-    playButton.setOnClickListener(
-        view -> {
-          videoPlayer.setVideoPath(SAMPLE_VIDEO_URL);
-          requestAds(SAMPLE_VAST_TAG_URL);
-          view.setVisibility(View.GONE);
-        });
+    playButton.setOnClickListener(view -> {
+      videoPlayer.setVideoPath(SAMPLE_VIDEO_URL);
+      requestAds(SAMPLE_VAST_TAG_URL);
+      view.setVisibility(View.GONE);
+    });
     // [END play_button_setup]
     updateVideoDescriptionVisibility();
   }
@@ -230,13 +226,12 @@ public class MyActivity extends AppCompatActivity {
     // Show the buttons and seek bar controlling the video view.
     videoPlayer.setVideoPath(SAMPLE_VIDEO_URL);
     videoPlayer.setMediaController(mediaController);
-    videoPlayer.setOnPreparedListener(
-        mediaPlayer -> {
-          if (savedPosition > 0) {
-            mediaPlayer.seekTo(savedPosition);
-          }
-          mediaPlayer.start();
-        });
+    videoPlayer.setOnPreparedListener(mediaPlayer -> {
+      if (savedPosition > 0) {
+        mediaPlayer.seekTo(savedPosition);
+      }
+      mediaPlayer.start();
+    });
     videoPlayer.setOnCompletionListener(
         mediaPlayer -> videoAdPlayerAdapter.notifyImaOnContentCompleted());
   }
@@ -248,14 +243,12 @@ public class MyActivity extends AppCompatActivity {
     // Create the ads request.
     AdsRequest request = sdkFactory.createAdsRequest();
     request.setAdTagUrl(adTagUrl);
-    request.setContentProgressProvider(
-        () -> {
-          if (videoPlayer.getDuration() <= 0) {
-            return VideoProgressUpdate.VIDEO_TIME_NOT_READY;
-          }
-          return new VideoProgressUpdate(
-              videoPlayer.getCurrentPosition(), videoPlayer.getDuration());
-        });
+    request.setContentProgressProvider(() -> {
+      if (videoPlayer.getDuration() <= 0) {
+        return VideoProgressUpdate.VIDEO_TIME_NOT_READY;
+      }
+      return new VideoProgressUpdate(videoPlayer.getCurrentPosition(), videoPlayer.getDuration());
+    });
 
     // Request the ad. After the ad is loaded, onAdsManagerLoaded() will be called.
     adsLoader.requestAds(request);

@@ -14,12 +14,11 @@ public class UMPSnippets {
     AppSetIdClient client = AppSet.getClient(activity);
     client
         .getAppSetIdInfo()
-        .addOnSuccessListener(
-            info -> {
-              String appSetId = info.getId();
-              ConsentRequestParameters params =
-                  new ConsentRequestParameters.Builder().setConsentSyncId(appSetId).build();
-            });
+        .addOnSuccessListener(info -> {
+          String appSetId = info.getId();
+          ConsentRequestParameters params =
+              new ConsentRequestParameters.Builder().setConsentSyncId(appSetId).build();
+        });
     // [END sync_consent_identifier]
   }
 }

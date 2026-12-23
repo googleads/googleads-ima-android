@@ -47,30 +47,28 @@ public class SampleVideoPlayer extends VideoView implements VideoPlayer {
     setMediaController(mediaController);
 
     // Set OnCompletionListener to notify our callbacks when the video is completed.
-    super.setOnCompletionListener(
-        mediaPlayer -> {
-          // Reset the MediaPlayer.
-          playbackState = PlaybackState.STOPPED;
-          mediaPlayer.reset();
-          mediaPlayer.setDisplay(getHolder());
+    super.setOnCompletionListener(mediaPlayer -> {
+      // Reset the MediaPlayer.
+      playbackState = PlaybackState.STOPPED;
+      mediaPlayer.reset();
+      mediaPlayer.setDisplay(getHolder());
 
-          for (PlayerCallback callback : videoPlayerCallbacks) {
-            callback.onComplete();
-          }
-        });
+      for (PlayerCallback callback : videoPlayerCallbacks) {
+        callback.onComplete();
+      }
+    });
 
     // Set OnErrorListener to notify our callbacks if the video errors.
-    super.setOnErrorListener(
-        (mp, what, extra) -> {
-          playbackState = PlaybackState.STOPPED;
-          for (PlayerCallback callback : videoPlayerCallbacks) {
-            callback.onError();
-          }
+    super.setOnErrorListener((mp, what, extra) -> {
+      playbackState = PlaybackState.STOPPED;
+      for (PlayerCallback callback : videoPlayerCallbacks) {
+        callback.onError();
+      }
 
-          // Returning true signals to MediaPlayer that we handled the error. This will
-          // prevent the completion handler from being called.
-          return true;
-        });
+      // Returning true signals to MediaPlayer that we handled the error. This will
+      // prevent the completion handler from being called.
+      return true;
+    });
   }
 
   @Override

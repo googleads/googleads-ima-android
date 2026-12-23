@@ -43,20 +43,18 @@ public class MainActivity extends Activity {
 
     ListView listView = findViewById(R.id.list_view);
     listView.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, sampleList));
-    listView.setOnItemClickListener(
-        (parent, view, position, id) -> {
-          if (serviceBound) {
-            binder.updateSong(position);
-          }
-        });
+    listView.setOnItemClickListener((parent, view, position, id) -> {
+      if (serviceBound) {
+        binder.updateSong(position);
+      }
+    });
 
     Button requestAdButton = findViewById(R.id.requestAd);
-    requestAdButton.setOnClickListener(
-        view -> {
-          if (serviceBound) {
-            binder.requestAd(AD_TAG_URL);
-          }
-        });
+    requestAdButton.setOnClickListener(view -> {
+      if (serviceBound) {
+        binder.requestAd(AD_TAG_URL);
+      }
+    });
   }
 
   @Override
